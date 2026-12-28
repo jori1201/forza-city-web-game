@@ -1,0 +1,13 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#8b9299');
+sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.02).texture;
+const l = new THREE.DirectionalLight('#fff', 3); l.position.set(3, 6, 4); sc.add(l);
+const g = await new GLTFLoader().loadAsync('/models/concept.glb'); sc.add(g.scene);
+const b = new THREE.Box3().setFromObject(g.scene), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+window.size = [s.x, s.y, s.z, b.min.y]; const k = Math.max(s.x, s.z);
+window.shot = (v) => { const p = { front34: [.75, .3, 1], rear34: [.75, .35, -1], side: [1.4, .2, 0], top: [.6, .9, .6] }[v]; const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, k / 100, k * 10); cam.position.set(c.x + p[0] * k * 1.05, b.min.y + p[1] * k, c.z + p[2] * k * 1.05); cam.lookAt(c); r.render(sc, cam); window.tris = r.info.render.triangles; window.calls = r.info.render.calls; };
+shot('front34'); window.ready = true;
