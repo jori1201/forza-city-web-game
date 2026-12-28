@@ -23,6 +23,7 @@ export class Mesher {
       const a = pts[i], b = pts[(i + 1) % pts.length];
       nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]);
     }
+    if (!isFinite(nx + ny + nz)) throw new Error('Bad polygon in ' + mat + ': ' + JSON.stringify(pts));
     const l = Math.hypot(nx, ny, nz) || 1;
     if (up && ny < 0) { pts = pts.slice().reverse(); uvs = uvs && uvs.slice().reverse(); nx = -nx; ny = -ny; nz = -nz; }
     nx /= l; ny /= l; nz /= l;

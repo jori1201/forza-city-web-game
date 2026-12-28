@@ -141,7 +141,7 @@ export function makeBuilder(m, C, r) {
       if (o.setbacks || s === segs - 1) flat('roof', Bp, y1);
       if (o.setbacks && s < segs - 1) ledge(A, A.map(() => 'f'), y1 - 0.4, 0.9, 0.15, 'plain', { col });
       y = y1;
-      if (o.fins && !o.twist) for (let i = 0; i < n; i++) { const a = A[i], b = A[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.floor(L / 6.4); for (let q = 0; q <= k; q++) { const [wx, wz] = toWorld(lerp(a[0], b[0], q / k), lerp(a[1], b[1], q / k)); m.box('metal', wx, y0 + f0 * F, wz, 0.32, y1 - y0 - f0 * F + (s === segs - 1 ? 4 : 0), 0.7, Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2); } }
+      if (o.fins && !o.twist) for (let i = 0; i < n; i++) { const a = A[i], b = A[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.floor(L / 6.4)); for (let q = 0; q <= k; q++) { const [wx, wz] = toWorld(lerp(a[0], b[0], q / k), lerp(a[1], b[1], q / k)); m.box('metal', wx, y0 + f0 * F, wz, 0.32, y1 - y0 - f0 * F + (s === segs - 1 ? 4 : 0), 0.7, Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2); } }
     }
     const kt = o.setbacks ? 0.6 : 1 - (o.taper || 0), [wx, wz] = toWorld(cx, cz), tw = -(o.twist || 0);
     m.box('metal', wx, y, wz, w * kt * 0.5, 5, d * kt * 0.5, tw); m.box('ledCool', wx, y + 4.7, wz, w * kt * 0.51, 0.25, d * kt * 0.51, tw);

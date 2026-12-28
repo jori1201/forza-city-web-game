@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forza City: Ultimate Driving Experience</title>
+<meta name="claude:search" content="Open-world city driving game with a realistic car, weather and day and night">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="load"><h1>Forza City</h1><p id="loadmsg">Loading</p><div class="bar"><i id="loadbar"></i></div></div>
+<div id="menu" hidden>
+  <h1>Forza City</h1><p class="sub">Ultimate driving experience</p>
+  <nav><button id="play">Play</button><button id="reset">Reset vehicle</button></nav>
+  <div class="opts">
+    <label>Time of day <input id="time" type="range" min="0" max="24" step="0.1"></label>
+    <label>Weather <select id="weather"><option value="sun">Sunny</option><option value="cloud">Cloudy</option><option value="rain">Rain</option><option value="fog">Fog</option></select></label>
+    <label>Graphics <select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+    <div class="paint" id="paint" role="group" aria-label="Paint colour"></div>
+  </div>
+  <p class="keys"><b>W A S D</b> drive <b>Space</b> handbrake <b>C</b> camera <b>L</b> lights <b>R</b> reset <b>Esc</b> pause</p>
+  <p class="credit">Car model: “Car Concept” by Eric Chadwick, © 2024 Darmstadt Graphics Group, from a model by Unity Fan, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified. Not affiliated with any car or game brand.</p>
+</div>
+<div id="hud" hidden>
+  <canvas id="map" width="400" height="400"></canvas>
+  <div id="place"></div>
+  <div id="gauge"><canvas id="dial" width="520" height="520"></canvas><div class="v"><span id="gear">N</span><b id="kmh">0</b><small>km/h</small></div></div>
+  <div id="stat"><span id="clock"></span><label>Fuel<i><u id="fuel"></u></i></label><label>Condition<i><u id="cond"></u></i></label></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

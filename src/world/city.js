@@ -177,10 +177,10 @@ export function buildCity(quality = 1) {
 function materials(q) {
   const S = q > 0.6 ? 1024 : 512, T = TX.groundTextures(S), F = TX.facadeTextures(), n = (v) => new THREE.Vector2(v, v), base = { vertexColors: true, metalness: 1, roughness: 1 };
   const g = (t, o, p) => std({ ...base, ...t, ...o }, p), M = {};
-  M.asphalt = g(T.asphalt, { normalScale: n(0.8), color: '#c9c9cc' }, { road: true });
+  M.asphalt = g(T.asphalt, { normalScale: n(0.8), color: new THREE.Color(1.7, 1.7, 1.75) }, { road: true });
   M.tunnelRoad = g(T.asphalt, { envMapIntensity: 0.12, emissive: '#ffb36b', emissiveMap: T.asphalt.map, emissiveIntensity: 0.9 }, { key: 'tun' });
   M.garageFloor = std({ vertexColors: true, color: '#8a8d8f', map: T.concrete.map, roughness: 0.35, envMapIntensity: 0.1, emissive: '#dfe9f5', emissiveMap: T.concrete.map, emissiveIntensity: 0.16 }, { key: 'tun' });
-  M.kerb = g(T.concrete, { color: '#d6d3cc' }); M.pave = g(T.pave, { normalScale: n(0.9) }); M.setts = g(T.setts); M.grass = g(T.grass, { normalScale: n(1.2) }); M.concrete = g(T.concrete);
+  M.kerb = g(T.concrete, { color: '#d6d3cc' }); M.pave = g(T.pave, { normalScale: n(0.9) }); M.setts = g(T.setts); M.grass = g(T.grass, { color: '#9aa588', normalScale: n(1.2) }); M.concrete = g(T.concrete);
   M.tile = g(T.tile); M.zinc = g(T.zinc, { envMapIntensity: 0.8 }); M.plain = g(T.plain, { normalScale: n(0.6) }); M.roof = g(T.concrete, { color: '#8d8b87' }); M.brickP = std({ color: '#8a4d3a', roughness: 0.9, vertexColors: true });
   M.tunnelWall = std({ vertexColors: true, map: T.plain.map, roughness: 0.4, envMapIntensity: 0.12, emissive: '#ffb36b', emissiveMap: T.plain.map, emissiveIntensity: 0.22 }, { key: 'tun' });
   for (const [k, c, w, l] of [['haus', [4, 4], 0.9], ['old', [4, 4], 0.95], ['brick', [4, 4], 0.85], ['modern', [4, 4], 0.75], ['ribbon', [8, 4], 0.25], ['glass', [8, 4], 0.35], ['fins', [16, 4], 0.4], ['mansard', [4, 4], 0.95], ['shops', [8, 1], 0.7, 0.62], ['lobby', [4, 1], 0.45, 0.8]]) M[k] = g(F[k], { normalScale: n(k === 'glass' ? 0.35 : 1), envMapIntensity: k === 'glass' ? 1.35 : 1 }, { facade: { cells: c, warm: w, lit: l } });
@@ -204,7 +204,7 @@ function materials(q) {
 
 function props(M) {
   const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), cyl = (a, b, h, x = 0, y = 0, z = 0, s = 12) => new THREE.CylinderGeometry(a, b, h, s).translate(x, y + h / 2, z), K = {};
-  const tube = (pts, r0) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 14, r0, 8);
+  const tube = (pts, r0, n = 10, s = 6) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), n, r0, s);
   K.lampTall = [{ geo: merge([cyl(0.13, 0.16, 0.9), cyl(0.06, 0.1, 7.6, 0, 0.8), tube([[0, 8.3, 0], [0, 9, 0.35], [0, 9.2, 1.3], [0, 9.2, 2.4]], 0.045), box(0.32, 0.1, 0.8, 0, 9.13, 2.6)]), mat: M.dark }, { geo: box(0.24, 0.03, 0.62, 0, 9.1, 2.6), mat: M.lampGlow, cast: false }];
   K.lampOld = [{ geo: merge([cyl(0.12, 0.17, 0.5), cyl(0.085, 0.1, 0.3, 0, 0.5), cyl(0.045, 0.06, 2.9, 0, 0.8), cyl(0.09, 0.05, 0.12, 0, 3.7), cyl(0.03, 0.2, 0.2, 0, 4.34, 0, 6), cyl(0.012, 0.03, 0.14, 0, 4.54)]), mat: M.dark }, { geo: cyl(0.16, 0.09, 0.5, 0, 3.83, 0, 6), mat: M.lampGlow, cast: false }];
   K.post = [{ geo: cyl(0.03, 0.03, 2.75), mat: M.metal }];
@@ -215,8 +215,8 @@ function props(M) {
   K.bench = [{ geo: merge([0, 1, 2, 3].map((i) => box(1.8, 0.04, 0.09, 0, 0.44, -0.2 + i * 0.12)).concat([0, 1, 2].map((i) => box(1.8, 0.09, 0.03, 0, 0.55 + i * 0.13, -0.27 - i * 0.03)))), mat: M.wood }, { geo: merge([box(0.06, 0.44, 0.5, -0.75), box(0.06, 0.44, 0.5, 0.75)]), mat: M.dark }];
   K.table = [{ geo: merge([cyl(0.4, 0.4, 0.03, 0, 0.72, 0, 20), cyl(0.03, 0.03, 2.4), cyl(0.25, 0.25, 0.03)]), mat: M.metal }, { geo: new THREE.ConeGeometry(1.5, 0.55, 8, 1, true).translate(0, 2.55, 0), mat: M.cloth }];
   const mk = (seed, H, R, n) => { // trunk, limbs, and leaf cards with spherical normals
-    const r = rng(seed), wood = [cyl(0.10, 0.19, H * 0.62, 0, 0, 0, 9)], P = [], N = [], uvs = [], cy = H * 0.72;
-    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + r(), l = R * 0.75; wood.push(tube([[0, H * 0.42, 0], [Math.cos(a) * l * 0.4, H * 0.58, Math.sin(a) * l * 0.4], [Math.cos(a) * l, H * (0.70 + r() * 0.16), Math.sin(a) * l]], 0.045)); }
+    const r = rng(seed), wood = [cyl(0.10, 0.19, H * 0.62, 0, 0, 0, 7)], P = [], N = [], uvs = [], cy = H * 0.72;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + r(), l = R * 0.75; wood.push(tube([[0, H * 0.42, 0], [Math.cos(a) * l * 0.4, H * 0.58, Math.sin(a) * l * 0.4], [Math.cos(a) * l, H * (0.70 + r() * 0.16), Math.sin(a) * l]], 0.05, 3, 4)); }
     for (let i = 0; i < n; i++) {
       const y = 1 - 2 * (i + 0.5) / n, a = i * 2.39996, s = Math.sqrt(1 - y * y), k = 0.55 + 0.42 * r(), c = new THREE.Vector3(Math.cos(a) * s * R * k, cy + y * H * 0.29 * k, Math.sin(a) * s * R * k), e = new THREE.Euler(r() * 6.3, r() * 6.3, r() * 6.3), z = R * (0.42 + r() * 0.2);
       const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => new THREE.Vector3(u * z, v * z, 0).applyEuler(e).add(c));

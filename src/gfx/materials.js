@@ -56,7 +56,7 @@ export const U = {
 ` + src.slice(b);
 }
 
-const VERT_P = 'varying vec3 vWp;\n#ifdef FACADE\nattribute float aSeed; varying float vSeed;\n#endif\n';
+const VERT_P = 'varying vec3 vWp;\n#ifdef FACADE\nattribute float aSeed; flat varying float vSeed;\n#endif\n';
 const VERT = /* glsl */`
   vec4 wpP = vec4( transformed, 1.0 );
   #ifdef USE_INSTANCING
@@ -72,7 +72,7 @@ varying vec3 vWp;
 uniform sampler2D uLamp, uNoise, uRefl; uniform vec4 uLampRect; uniform vec2 uRes;
 uniform float uLampOn, uTime, uWet, uRain, uReflOn, uLit, uFogH, uShade; uniform vec3 uSunDir, uSunFog;
 #ifdef FACADE
-  varying float vSeed;
+  flat varying float vSeed;
   uniform vec2 uCells;
 #endif
 float h21( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
@@ -111,7 +111,7 @@ const ROAD_REFL = /* glsl */`
   if ( uReflOn > 0.5 && gWet > 0.02 ) {
     vec3 wn = inverseTransformDirection( normal, viewMatrix );
     float dist = length( vViewPosition );
-    vec2 suv = gl_FragCoord.xy / uRes + wn.xz * vec2( 0.16, 0.10 ) / ( 1.0 + dist * 0.035 );
+    vec2 suv = vec2( 1.0 - gl_FragCoord.x / uRes.x, gl_FragCoord.y / uRes.y ) + wn.xz * vec2( 0.16, 0.10 ) / ( 1.0 + dist * 0.035 );
     float spread = mix( 0.045, 0.004, gPud ) * ( 0.4 + 0.6 * h21( gl_FragCoord.xy * 0.37 ) );
     vec3 rc = texture2D( uRefl, suv ).rgb * 0.36 + texture2D( uRefl, suv + vec2( 0.0, spread ) ).rgb * 0.26 + texture2D( uRefl, suv - vec2( 0.0, spread * 0.8 ) ).rgb * 0.22 + texture2D( uRefl, suv + vec2( 0.0, spread * 2.1 ) ).rgb * 0.16;
     float nv = saturate( dot( normal, normalize( vViewPosition ) ) );
@@ -128,7 +128,7 @@ const FACADE_EMI = /* glsl */`
     float on = step( r1, uLit * ( 0.45 + 0.75 * r3 ) + FLIT * uLampOn );
     vec2 f = fract( vRoughnessMapUv * uCells );
     vec3 wc = mix( vec3( 1.0, 0.62, 0.30 ), vec3( 0.86, 0.92, 1.0 ), step( FACADE, r2 ) );
-    totalEmissiveRadiance += wc * wm * on * ( 0.35 + 0.65 * r2 ) * ( 0.55 + 0.45 * f.y ) * 1.15;
+    totalEmissiveRadiance += wc * wm * on * ( 0.35 + 0.65 * r2 ) * ( 0.55 + 0.45 * f.y ) * 0.8 * step( 0.001, uLampOn );
   }
 `;
 const FACADE_REFL = /* glsl */`
@@ -144,7 +144,7 @@ const LAMPS = /* glsl */`
     vec4 lm = texture2D( uLamp, ( vWp.xz - uLampRect.xy ) * uLampRect.zw );
     float hh = max( 0.0, vWp.y - ( lm.a * 60.0 - 20.0 ) );
     float up = inverseTransformDirection( normal, viewMatrix ).y;
-    outgoingLight += diffuseColor.rgb * lm.rgb * uLampOn * 2.1 * exp( -hh * 0.16 ) * ( 0.55 + 0.45 * up ) * LAMPK;
+    outgoingLight += diffuseColor.rgb * lm.rgb * uLampOn * 5.0 * exp( -hh * 0.16 ) * ( 0.55 + 0.45 * up ) * LAMPK;
   }
 `;
 const FOG = /* glsl */`

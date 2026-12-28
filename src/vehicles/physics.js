@@ -137,12 +137,12 @@ export class Vehicle {
     // Aero.
     const kd = 0.6 * p.cda * spd, dn = 0.6 * p.down * vf * vf; Fx -= v.x * kd + up.x * dn; Fy -= v.y * kd + up.y * dn; Fz -= v.z * kd + up.z * dn;
     if (env.esc) { const y = dot(av, up), want = vf * Math.tan(this.steer) / this.wb, e = clamp(want, -mu * G / av2, mu * G / av2) - y, g = clamp(spd / 12) * (1 - this.hand); Ty += e * m * 1.1 * g * up.y; }
+    if (th < 0.05 && br < 0.05 && spd < 0.25) { Fx -= v.x * m * 12; Fz -= v.z * m * 12; } // settle at rest
     b.applyImpulse({ x: Fx * dt, y: Fy * dt, z: Fz * dt }, true);
     b.applyTorqueImpulse({ x: Tx * dt, y: Ty * dt, z: Tz * dt }, true);
     this.lastV = { x: v.x + Fx / m * dt, y: v.y + (Fy / m - G) * dt, z: v.z + Fz / m * dt };
     this.acc = { x: (Fx * rt.x + Fz * rt.z) / m, z: (Fx * fw.x + Fz * fw.z) / m };
     this.dist += Math.abs(vf) * dt;
-    if (th < 0.05 && br < 0.05 && spd < 0.25) b.setLinvel({ x: v.x * 0.9, y: v.y, z: v.z * 0.9 }, true);
   }
   shift(d) { this.gear += d; this.shiftT = this.p.shift; this.shifted = d; }
 }

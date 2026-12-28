@@ -9,7 +9,8 @@ import { canvas, tex, anisotropy } from '../gfx/canvas.js';
 
 export const CONCEPT = {
   id: 'concept', name: 'Concept C', tag: 'Twin-turbo V8, all-wheel drive', url: 'models/concept.glb', plate: '0044 CNC',
-  widthScale: 0.86, colors: ['#8e0b12', '#0d2f6e', '#b9bdc2', '#0c0d0f', '#c65a08', '#0f4a33'],
+  widthScale: 0.86, wheelTrim: -0.23, // the steering wheel is exported slightly turned
+  colors: ['#8e0b12', '#0d2f6e', '#b9bdc2', '#0c0d0f', '#c65a08', '#0f4a33'],
   perf: { hp: 710, nm: 780, mass: 1560, drive: 'AWD', split: 0.38, top: 330, z100: 2.9, idle: 900, red: 8200, turbo: 0.45, gears: [3.13, 2.19, 1.63, 1.29, 1.03, 0.84, 0.69], final: 4.1, reverse: 2.9, cda: 0.70, down: 1.1, grip: 1.45, bias: 0.44, brake: 1.32, steer: 0.60, shift: 0.08, cg: 0.42, torque: [[900, 0.42], [2200, 0.8], [3200, 1], [6000, 0.98], [7400, 0.88], [8200, 0.74]] },
   sound: { cyl: 8, base: 1, rasp: 0.6, deep: 0.6, turbo: 0.45 },
 };
@@ -80,7 +81,13 @@ export async function loadGlbCar(spec, onProgress) {
       if (/^Headlight/.test(n)) M.head.push(q);
       if (/^Brakelight/.test(n)) M.brake.push(q);
       if (/^Signallight/.test(n)) M.turn.push(q);
-      patch(q, { key: 'glb' });
+      if (/^Dashboard/.test(n) && q.emissiveMap) { // live instruments drawn into the model's own display artwork
+        const im = q.emissiveMap.image, [c, g] = canvas(1024, 256), t = q.emissiveMap.clone(); t.image = c; t.needsUpdate = true; q.emissiveMap = t; let old = '';
+        const bar = (x, w, v) => { g.fillStyle = '#000'; g.fillRect(x - 2, 34, w + 4, 170); for (let i = 0; i < 10; i++) { const y = 187 - i * 16.8; g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 2.5; if (i < Math.round(v * 10)) g.fillRect(x, y, w, 14.5); else g.strokeRect(x + 1.5, y + 1, w - 3, 12.5); } };
+        M.dash = (kmh, rpm, thr, fuel) => { const k = [Math.round(kmh), Math.round(rpm * 10), Math.round(thr * 10), Math.round(fuel * 10)].join(); if (k === old) return; old = k; g.drawImage(im, 0, 0, 1024, 256); bar(188, 34, fuel); bar(260, 63, rpm); bar(364, 32, thr); g.fillStyle = '#000'; g.fillRect(470, 36, 250, 162); g.fillStyle = '#fff'; g.font = '700 170px "Archivo Variable", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(Math.round(kmh), 597, 124); t.needsUpdate = true; };
+        M.dash(0, 0.1, 0, 1);
+      }
+      patch(q, { key: 'glb', lamp: 0.28 });
     }
     q.name = n;
     done.set(m, q);
@@ -123,7 +130,7 @@ export async function loadGlbCar(spec, onProgress) {
   contact.rotation.x = -Math.PI / 2; contact.position.y = 0.02; contact.renderOrder = 1; root.add(contact);
 
   const car = {
-    spec, root, wheels, contact, steering: wheel, bounds: box, materials: [...done.values()],
+    spec, root, wheels, contact, setDash: M.dash, steering: wheel, bounds: box, materials: [...done.values()],
     eye: new THREE.Vector3(sc.x, sc.y + 0.26, sc.z - 0.46),
     setPaint(hex) { M.paint.forEach((m) => m.color.set(hex)); car.color = hex; },
     setLights(on, brake = 0, turn = 0) {

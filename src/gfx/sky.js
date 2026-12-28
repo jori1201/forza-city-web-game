@@ -45,15 +45,15 @@ export class Sky {
   }
   update(dt, focus, exposure) {
     const w = this.w, h = this.time, a = (h - 6) / 12 * Math.PI, el = Math.sin(a) * 0.86; this.k++;
-    const D = this.u.dir.value.set(Math.cos(a) * 0.95, el, 0.42).normalize(), e = D.y, day = smooth(-0.08, 0.16, e), nt = 1 - smooth(-0.14, 0.03, e), oc = smooth(0.45, 0.95, w.cloud);
+    const D = this.u.dir.value.set(Math.cos(a) * 0.95, el, 0.42).normalize(), e = D.y, day = smooth(-0.08, 0.16, e), nt = 1 - smooth(-0.14, 0.03, e), oc = smooth(0.4, 0.86, w.cloud);
     const grey = new THREE.Color('#8d959d').multiplyScalar(0.05 + 0.62 * day);
     this.u.zen.value.copy(ramp(ZEN, e)).lerp(grey, oc * 0.85); this.u.hor.value.copy(ramp(HOR, e)).lerp(grey.clone().multiplyScalar(1.25), oc * 0.9).multiplyScalar(1.1);
     if (nt > 0) this.u.hor.value.lerp(new THREE.Color('#1c1a20'), nt * 0.6); // sky glow over the city
     const sc = ramp(SUN, e); this.u.sunC.value.copy(sc).multiplyScalar(day * (1 - oc * 0.96)); this.u.disc.value = 1 - oc;
-    this.u.cloudL.value.copy(sc).multiplyScalar(0.12 + 1.35 * day * (1 - oc * 0.45)).lerp(grey.clone().multiplyScalar(1.45), oc * 0.8); this.u.cloudD.value.copy(this.u.zen.value).lerp(this.u.hor.value, 0.6).multiplyScalar(0.72);
-    this.u.cloud.value = w.cloud; this.u.night.value = nt; this.u.t.value += dt * 1.4;
+    this.u.cloudL.value.copy(sc).multiplyScalar(1.45 * day * (1 - oc * 0.45)).lerp(grey.clone().multiplyScalar(1.45), oc * 0.8); this.u.cloudD.value.copy(this.u.zen.value).lerp(this.u.hor.value, 0.6).multiplyScalar(0.72);
+    this.u.cloudL.value.add(new THREE.Color(0.020, 0.024, 0.036).multiplyScalar(nt)); this.u.cloud.value = w.cloud; this.u.night.value = nt; this.u.t.value += dt * 1.4;
     // Moon takes over as the key light at night.
-    const moon = e < -0.03, dir = moon ? new THREE.Vector3(-0.45, 0.62, 0.5).normalize() : D.clone().setY(Math.max(D.y, 0.05)).normalize(), I = moon ? 0.16 * nt * (1 - oc * 0.8) : 5.2 * smooth(-0.03, 0.14, e) * (1 - oc * 0.93);
+    const moon = e < -0.03, dir = moon ? new THREE.Vector3(-0.45, 0.62, 0.5).normalize() : D.clone().setY(Math.max(D.y, 0.05)).normalize(), I = moon ? 0.16 * nt * (1 - oc * 0.8) : 5.2 * smooth(-0.03, 0.14, e) * (1 - oc);
     this.L.forEach((l, i) => {
       l.color.copy(moon ? new THREE.Color('#9db4e0') : sc); l.intensity = i ? 0 : I;
       const every = [1, 2, 6][i];
@@ -65,11 +65,11 @@ export class Sky {
     });
     this.L0 = dir.clone();
     this.wet = clamp(this.wet + dt * (w.rain > 0.05 ? 0.09 : -0.022)); U.uWet.value = this.wet; U.uRain.value = w.rain; U.uTime.value += dt;
-    U.uLampOn.value = 1 - smooth(-0.02, 0.10, e * (1 - oc * 0.5)); U.uLit.value = U.uLampOn.value * lerp(0.62, 0.30, h < 5 || h > 23.5 ? 1 : 0);
+    U.uLampOn.value = 1 - smooth(-0.02, 0.10, e * (1 - oc * 0.5)); U.uLit.value = U.uLampOn.value * lerp(0.34, 0.14, h < 5 || h > 23.5 ? 1 : 0);
     U.uSunDir.value.copy(D); U.uSunFog.value.copy(sc).multiplyScalar(0.55 * day * (1 - oc));
     this.scene.fog.color.copy(this.u.hor.value).lerp(this.u.zen.value, 0.22).multiplyScalar(0.92); this.scene.fog.density = 0.00062 + w.fog * 0.0065 + w.rain * 0.0011 + oc * 0.0003;
-    this.exposure = lerp(1.25, lerp(0.82, 0.95, oc), day);
+    this.exposure = lerp(1.35, lerp(1.45, 1.0, smooth(0.1, 0.6, e)) * lerp(1, 1.25, oc), day);
     const key = h * 1 + w.cloud * 3 + w.fog * 3; if (Math.abs(key - this.envAt) > 0.09) { this.envAt = key; const o = this.env; this.u.disc.value *= 0.02; this.env = this.pm.fromScene(this.envScene, 0, 0.1, 100); this.u.disc.value = 1 - oc; this.scene.environment = this.env.texture; o?.dispose(); }
-    this.scene.environmentIntensity = 1.0; void exposure;
+    this.scene.environmentIntensity = lerp(4, 2.7, day); void exposure;
   }
 }
